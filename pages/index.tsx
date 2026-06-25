@@ -17,10 +17,34 @@ import TrioCards from '../public/triocards.svg'
 export default function Home() {
     let jsConfettiRef = useRef<JSConfetti | null>(null)
     let [ddoski, setDdoski] = useState<string | null>(null)
+    
+    // Konami Code Easter Egg
+    const konamiCode = ['ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ArrowLeft', 'ArrowRight', 'b', 'a']
+    let konamiIndex = useRef(0)
 
     useEffect(() => {
         jsConfettiRef.current = new JSConfetti()
         setDdoski(getRandomImage())
+        
+        const handleKeyDown = (e: KeyboardEvent) => {
+            if (e.key === konamiCode[konamiIndex.current]) {
+                konamiIndex.current++
+                if (konamiIndex.current === konamiCode.length) {
+                    konamiIndex.current = 0
+                    jsConfettiRef.current?.addConfetti({
+                        emojis: ['🎮', '🕹️', '🎯', '🏆', '⭐', '✨', '🎉', '🚀', '💯', '🔥'],
+                        confettiNumber: 150,
+                        emojiSize: 60,
+                    })
+                    alert('🎮 KONAMI CODE ACTIVATED! 🎮\n\nYou found the secret easter egg! Happy hacking! 🚀')
+                }
+            } else {
+                konamiIndex.current = 0
+            }
+        }
+        
+        window.addEventListener('keydown', handleKeyDown)
+        return () => window.removeEventListener('keydown', handleKeyDown)
     }, [])
 
     return (
@@ -56,7 +80,17 @@ export default function Home() {
                 </nav>
 
                 <p className="mt-20 text-2xl drop-shadow-lg mb-1">you&apos;re invited to</p>
-                <h1 className="drop-shadow-xl md:text-8xl sm:text-7xl text-5xl font-bold font-header">
+                <h1 
+                    className="drop-shadow-xl md:text-8xl sm:text-7xl text-5xl font-bold font-header cursor-pointer hover:animate-bounce transition-all duration-300"
+                    onClick={() => {
+                        jsConfettiRef?.current?.addConfetti({
+                            emojis: ['🎉', '🚀', '💻', '✨', '🎊', '🏆', '⭐'],
+                            confettiNumber: 100,
+                            emojiSize: 50,
+                        })
+                    }}
+                    title="🎉 Click for celebration!"
+                >
                     Cal Hacks 10.0
                 </h1>
                 <h2 className="drop-shadow-lg text-xl md:text-2xl mb-3 px-6">
@@ -95,7 +129,7 @@ export default function Home() {
                     </span>
                 </div>
 
-                <div className="flex mt-8 justify-center">
+                <div className="flex mt-8 justify-center animate-float">
                     <Cakes style={{ width: '120vw' }} />
                 </div>
 
